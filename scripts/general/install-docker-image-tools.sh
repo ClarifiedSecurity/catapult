@@ -14,6 +14,9 @@ locale-gen # Generate UTF-8 locale
 curl -LsSf https://github.com/openai/orchard/releases/latest/download/orchard-linux-amd64 -o /usr/local/bin/orchard
 chmod +x /usr/local/bin/orchard
 
+# Creating /etc/ssh/ssh_known_hosts placeholder, avoid warnings for some Ansible SSH operations
+touch /etc/ssh/ssh_known_hosts
+
 apt autoremove -y
 apt autoclean -y
 
