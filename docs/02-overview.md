@@ -31,13 +31,13 @@ The diagram below shows the logical start and end of each command, using the ste
                       1     2     3     4     5     6     7     8     9     10    11
                       vars  VM    net   conn  acct  OS    pre   cust  post  fin   IP
 
-deploy                ●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
+deploy                ●━━━━━●━━━━━○━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
 redeploy              ●━━━━━↻━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
 remove                ●━━━━━✕
-deploy-to-clone       ●━━━━━●━━━━━●
-deploy-to-base        ●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━◆
+deploy-to-clone       ●━━━━━●━━━━━○
+deploy-to-base        ●━━━━━●━━━━━○━━━━━●━━━━━●━━━━━◆
 deploy-with-network   ●━━━━━●━━━━━◎━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
-deploy-with-mid-snap  ●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━◆━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
+deploy-with-mid-snap  ●━━━━━●━━━━━○━━━━━●━━━━━●━━━━━◆━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
 deploy-from-clone                       ●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
 deploy-from-base                                          ●━━━━━●━━━━━●━━━━━●━━━━━●
 deploy-role           ●┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄●┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄●
@@ -46,6 +46,7 @@ deploy-role           ●┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄●�
 | Symbol | Meaning                                                                     |
 | ------ | --------------------------------------------------------------------------- |
 | `●`    | Step runs                                                                   |
+| `○`    | Step runs only when the VM is newly created, skipped on later deploys       |
 | `↻`    | Existing VM is removed and a new one is created (all `redeploy-*` commands) |
 | `✕`    | VM is removed and the play stops                                            |
 | `◎`    | Network settings are reconfigured even if the VM already exists             |
