@@ -1,0 +1,4 @@
+---
+# Accounts
+admin_account: admin
+template_username: "{{ admin_account }}"
