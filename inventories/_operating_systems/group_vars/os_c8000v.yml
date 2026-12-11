@@ -1,0 +1,10 @@
+---
+# Template created with Packer or manually
+# Used only to create project templates from
+base_vm_template: BASE_TEMPLATE_c8000v
+
+# vCenter Template name
+vm_template: catapult-template-c8000v
+
+ansible_network_os: cisco.ios.ios
+customization_method: ios
