@@ -9,8 +9,8 @@
 /container/home/builder/.ssh/config**
 /container/home/builder/.ssh/known_hosts**
 /container/home/builder/.vault/vlt**
-/custom/**
-/personal/**
+/custom
+/personal
 /roles
 /roles_core
 ansible/**

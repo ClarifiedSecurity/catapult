@@ -4,24 +4,29 @@ permissions:
   contents: read
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - synchronize
+      - reopened
+      - edited
     branches:
       - main
-
-  # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch:
 
 jobs:
   version_check:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checking out PR...
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
       - name: Comparing PR version with main...
         env:
-          PR_VERSION_URL: "https://raw.githubusercontent.com/${{ github.event.pull_request.head.repo.full_name }}/${{ github.event.pull_request.head.ref }}/version.yml"
+          VERSION_FILE: version.yml
         run: |
 
           export C_RED="\x1b[91m"
@@ -29,45 +34,28 @@ jobs:
           export C_YELLOW="\x1b[93m"
           export C_RST="\x1b[0m"
 
-          PR_VERSION=$(curl -s $PR_VERSION_URL | grep "version:" | cut -d " " -f 2)
-
-          CURRENT_VERSION_URL="https://raw.githubusercontent.com/${{ github.event.pull_request.base.repo.full_name }}/\
-          ${{ github.event.pull_request.base.ref }}/version.yml"
-          CURRENT_VERSION=$(curl -s $CURRENT_VERSION_URL | grep "version:" | cut -d " " -f 2)
+          PR_VERSION=$(yq '.version' "$VERSION_FILE" || true)
+          CURRENT_VERSION=$(git show "HEAD^1:$VERSION_FILE" | yq '.version')
 
           # Error if PR_VERSION is not found
-          if [ -z "$PR_VERSION" ]; then
-            echo -n -e "${C_RED}"
-            echo -e "Pull request version not found in $PR_VERSION_URL"
-            echo -n -e "${C_RST}"
+          if [ -z "$PR_VERSION" ] || [ "$PR_VERSION" = "null" ]; then
+            echo -e "${C_RED}Pull request version not found in $VERSION_FILE${C_RST}"
             exit 1
           fi
 
           # Error if CURRENT_VERSION is not found
-          if [ -z "$CURRENT_VERSION" ]; then
-            echo -n -e "${C_RED}"
-            echo -e "Current version not found in $CURRENT_VERSION_URL"
-            echo -n -e "${C_RST}"
+          if [ -z "$CURRENT_VERSION" ] || [ "$CURRENT_VERSION" = "null" ]; then
+            echo -e "${C_RED}Current version not found in $VERSION_FILE on main${C_RST}"
             exit 1
           fi
 
-          echo -n -e "${C_YELLOW}"
-          echo -e "Pull Request Version - $PR_VERSION"
-          echo -e "Current Version - $CURRENT_VERSION"
-          echo -n -e "${C_RST}"
+          echo -e "${C_YELLOW}Pull Request Version - $PR_VERSION"
+          echo -e "Current Version - $CURRENT_VERSION${C_RST}"
 
-          if dpkg --compare-versions $PR_VERSION le $CURRENT_VERSION; then
-
-            echo -n -e "${C_RED}"
-            echo -e "Pull request version $PR_VERSION is <= than current version $CURRENT_VERSION."
-            echo -e "Please update the version in $VERSION_FILE file."
-            echo -n -e "${C_RST}"
+          if ! dpkg --compare-versions "$PR_VERSION" gt "$CURRENT_VERSION"; then
+            echo -e "${C_RED}Pull request version $PR_VERSION is <= than current version $CURRENT_VERSION."
+            echo -e "Please update the version in $VERSION_FILE file.${C_RST}"
             exit 1
-
-          else
-
-            echo -n -e "${C_GREEN}"
-            echo "Version has been updated moving on"
-            echo -n -e "${C_RST}"
-
           fi
+
+          echo -e "${C_GREEN}Version has been updated moving on${C_RST}"
