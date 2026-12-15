@@ -138,16 +138,28 @@ if [[ "$MAKEVAR_FREEZE_UPDATE" != 1 ]]; then
             REMOTE_VERSION=$(git rev-parse --short "origin/$(git branch --show-current)")
             LOCAL_VERSION=$(git rev-parse --short HEAD)
 
+        elif [[ "$BRANCH" == "main" ]]; then
+
+            # Getting the latest release version from the releases/latest redirect to avoid GitHub API rate limit
+            REMOTE_VERSION=$(curl --silent --output /dev/null --write-out '%{redirect_url}' "https://github.com/ClarifiedSecurity/catapult/releases/latest")
+            REMOTE_VERSION="${REMOTE_VERSION##*/v}"
+            LOCAL_VERSION=$(cut -d ' ' -f 2 version.yml)
+
         else
 
-            # Checking if the latest remote version is different than the current local version
             # Using curl to get the latest version from raw file GitHub to avoid Github API rate limit
-            REMOTE_VERSION=$(curl --silent "https://raw.githubusercontent.com/ClarifiedSecurity/catapult/$BRANCH/version.yml" | cut -d ' ' -f 2)
-            LOCAL_VERSION=$(cat version.yml | cut -d ' ' -f 2)
+            REMOTE_VERSION=$(curl --silent --fail "https://raw.githubusercontent.com/ClarifiedSecurity/catapult/$BRANCH/version.yml" | cut -d ' ' -f 2)
+            LOCAL_VERSION=$(cut -d ' ' -f 2 version.yml)
 
         fi
 
-        if [[ "$LOCAL_VERSION" != "$REMOTE_VERSION" ]]; then
+        if [[ -z "$REMOTE_VERSION" ]]; then
+
+            echo -n -e "${C_RED}"
+            echo -e "Could not get the remote Catapult version, skipping update check..."
+            echo -n -e "${C_RST}"
+
+        elif [[ "$LOCAL_VERSION" != "$REMOTE_VERSION" ]]; then
 
             if [[ "$MAKEVAR_AUTO_UPDATE" == 1 ]]; then
 
