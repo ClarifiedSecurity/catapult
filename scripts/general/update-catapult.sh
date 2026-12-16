@@ -134,9 +134,13 @@ if [[ "$MAKEVAR_FREEZE_UPDATE" != 1 ]]; then
         if [[ "$BRANCH" == "staging" ]]; then
 
             # Getting the local and remote commit hashes for the staging branch since version.yml is not updated there
-            git fetch origin --quiet
-            REMOTE_VERSION=$(git rev-parse --short "origin/$(git branch --show-current)")
-            LOCAL_VERSION=$(git rev-parse --short HEAD)
+            # Getting only the remote commit hash without fetching any objects
+            REMOTE_HASH=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f 1)
+            REMOTE_VERSION="${REMOTE_HASH:0:7}"
+            LOCAL_VERSION=$(git rev-parse --short=7 HEAD)
+
+            # Only offering update when HEAD is behind the remote, not when it's ahead (e.g. local commits not yet pushed)
+            git merge-base --is-ancestor "$REMOTE_HASH" HEAD 2>/dev/null && LOCAL_VERSION="$REMOTE_VERSION"
 
         elif [[ "$BRANCH" == "main" ]]; then
 
