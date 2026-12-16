@@ -58,6 +58,7 @@ function playbook_copy() {
     export ANSIBLE_RETRY_FILES_SAVE_PATH="/tmp/${retry_dir_name}_retry_$$"
     export CTP_SESSION_RETRY_FILE="@${ANSIBLE_RETRY_FILES_SAVE_PATH}/playbook.retry"
     rm -f "${PWD}/playbook.retry"
+    rm -f "${PWD}/start.retry"
 
     echo -ne "${C_RST}"
 }
