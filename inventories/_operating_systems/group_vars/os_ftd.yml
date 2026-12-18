@@ -1,0 +1,14 @@
+---
+# Template created with Packer or manually
+# Used only to create project templates from
+base_vm_template: BASE_TEMPLATE_ftd
+
+# vCenter Template name
+vm_template: catapult-template-ftd
+
+# Connection
+hypervisor_guest_agent: false
+ansible_connection: ansible.builtin.local
+
+ansible_network_os: ftd
+customization_method: ftd
