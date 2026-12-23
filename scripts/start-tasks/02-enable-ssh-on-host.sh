@@ -11,17 +11,18 @@ if [[ "${MAKEVAR_ALLOW_HOST_SSH_ACCESS}" == "true" ]]; then
   # Only supported on Linux.
   if [[ $(uname) == "Linux" ]]; then
 
-    echo -n -e "${C_YELLOW}"
-    echo -e "Starting SSH server on $(hostname)..."
-    echo -n -e "${C_RST}"
-
+    SSH_SERVICE=ssh
     if grep -q "arch" /etc/os-release; then
+      SSH_SERVICE=sshd
+    fi
 
-      ${MAKEVAR_SUDO_COMMAND} systemctl start sshd
+    # Skipping sudo if the SSH service or its socket (socket activation) is already active
+    if ! systemctl is-active --quiet "$SSH_SERVICE" "$SSH_SERVICE.socket"; then
 
-    else
-
-      ${MAKEVAR_SUDO_COMMAND} systemctl start ssh
+      echo -n -e "${C_YELLOW}"
+      echo -e "Starting SSH server on $(hostname)..."
+      echo -n -e "${C_RST}"
+      ${MAKEVAR_SUDO_COMMAND} systemctl start "$SSH_SERVICE"
 
     fi
 

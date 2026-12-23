@@ -16,7 +16,7 @@ FOLDERS=()
 while IFS= read -r line; do
   FOLDERS+=("$line")
 done < <(
-  find -L "$SEARCH_DIR" -type d -name "inventory" -exec sh -c '
+  find -L "$SEARCH_DIR" -name .git -prune -o -type d -name "inventory" -exec sh -c '
     for dir do
       if find -L "$dir" -maxdepth 1 \( -name "*.yml" -o -name "*.yaml" -o -name "*.ini" \) -print -quit | grep -q .; then
         printf "%s\n" "$(dirname "$dir")"

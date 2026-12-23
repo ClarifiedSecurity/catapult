@@ -76,6 +76,9 @@ current_time() {
 PROMPT='%F{green}%m %F{blue}%1~%F{yellow}${vcs_info_msg_0_}%F{red}${git_status} %F{magenta}$(current_time)%f %F{cyan}${elapsed_time}%f
 %F{red}>%f '
 
+# Disabling oh-my-zsh auto-update since it's updated with the image
+zstyle ':omz:update' mode disabled
+
 # Sourcing oh-my-zsh
 . $ZSH/oh-my-zsh.sh
 

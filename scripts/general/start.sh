@@ -76,11 +76,14 @@ if ${MAKEVAR_SUDO_COMMAND} docker --context default ps --format "{{ .Names }}" |
 
 else
 
-    # Running customizer
-    "${MAKEVAR_ROOT_DIR}/scripts/general/catapult-customizer.sh"
+    # Running customizer in parallel with the Catapult update check
+    "${MAKEVAR_ROOT_DIR}/scripts/general/catapult-customizer.sh" &
+    CUSTOMIZER_PID=$!
 
     # shellcheck disable=SC1091
     . "${MAKEVAR_ROOT_DIR}/scripts/general/update-catapult.sh"
+
+    wait "$CUSTOMIZER_PID"
 
     # This is to prevent errors from changed files from updating
     if [[ $CATAPULT_UPDATED == 1 ]]; then
